@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mappa Concettuale: Gli Strumenti ad Ancia</title>
+  <style>
+    :root {
+      --bg-color: #f4f7f9;
+      --card-bg: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --simple-color: #0f766e;
+      --simple-light: #f0fdfa;
+      --double-color: #9a3412;
+      --double-light: #fff7ed;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --line-color: #94a3b8;
+      --yt-red: #dc2626;
+      --yt-red-hover: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 40px 20px;
+      line-height: 1.5;
+    }
+
+    .map-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Stile generale delle celle */
+    .node-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      border-top: 5px solid var(--primary);
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .node-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+    }
+
+    .node-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .node-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .node-card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Nodo Centrale */
+    .root-node {
+      max-width: 650px;
+      width: 100%;
+      background: linear-gradient(to bottom, #ffffff, var(--primary-light));
+    }
+
+    /* Pulsante YouTube sotto la cella */
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--yt-red);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 20px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .yt-btn:hover {
+      background-color: var(--yt-red-hover);
+      transform: scale(1.03);
+    }
+
+    .yt-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* Connettori verticali e orizzontali */
+    .connector-v {
+      width: 3px;
+      height: 30px;
+      background-color: var(--line-color);
+    }
+
+    .connector-label {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 14px;
+      border-radius: 12px;
+    }
+
+    /* Griglia Rami Principali */
+    .branches-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      width: 100%;
+      position: relative;
+      padding-top: 25px;
+    }
+
+    /* Linea orizzontale che unisce i due rami */
+    .branches-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 25%;
+      right: 25%;
+      height: 3px;
+      background-color: var(--line-color);
+    }
+
+    .branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Linea verticale che scende dalla barra orizzontale al ramo */
+    .branch::before {
+      content: "";
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      width: 3px;
+      height: 25px;
+      background-color: var(--line-color);
+      transform: translateX(-50%);
+    }
+
+    /* Colori specifici per Ancia Semplice e Doppia */
+    .branch-simple .category-node {
+      border-top-color: var(--simple-color);
+      background: linear-gradient(to bottom, #ffffff, var(--simple-light));
+      width: 100%;
+    }
+
+    .branch-simple .category-node h2,
+    .branch-simple .instrument-node h3 {
+      color: var(--simple-color);
+    }
+
+    .branch-simple .instrument-node {
+      border-top-color: var(--simple-color);
+    }
+
+    .branch-double .category-node {
+      border-top-color: var(--double-color);
+      background: linear-gradient(to bottom, #ffffff, var(--double-light));
+      width: 100%;
+    }
+
+    .branch-double .category-node h2,
+    .branch-double .instrument-node h3 {
+      color: var(--double-color);
+    }
+
+    .branch-double .instrument-node {
+      border-top-color: var(--double-color);
+    }
+
+    /* Sotto-griglia Strumenti */
+    .instruments-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      position: relative;
+      padding-top: 25px;
+    }
+
+    .instruments-grid::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 25%;
+      right: 25%;
+      height: 3px;
+      background-color: var(--line-color);
+    }
+
+    .instrument-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .instrument-wrapper::before {
+      content: "";
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      width: 3px;
+      height: 25px;
+      background-color: var(--line-color);
+      transform: translateX(-50%);
+    }
+
+    .instrument-node {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Adattamento per smartphone e tablet */
+    @media (max-width: 820px) {
+      .branches-container {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding-top: 0;
+      }
+      .branches-container::before,
+      .branch::before {
+        display: none;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .instruments-grid {
+        grid-template-columns: 1fr;
+        padding-top: 15px;
+      }
+      .instruments-grid::before,
+      .instrument-wrapper::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="map-wrapper">
+    <header>
+      <h1>Gli Strumenti ad Ancia</h1>
+      <p>Mappa concettuale interattiva della famiglia dei legni</p>
+    </header>
+
+    <!-- NODO CENTRALE: COS'È L'ANCIA -->
+    <div class="node-card root-node">
+      <h2>Che cos'è l'ancia?</h2>
+      <p>
+        L'<strong>ancia</strong> è una sottile linguetta elastica (solitamente ricavata dalla canna comune o da materiali sintetici) fissata all'imboccatura dello strumento. Quando il musicista soffia, il flusso d'aria mette in rapida <strong>vibrazione</strong> l'ancia, generando il suono che viene poi amplificato dal corpo dello strumento.
+      </p>
+      <a class="yt-btn" href="https://www.youtube.com/watch?v=55bdTY_HF7k" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        Guarda su YouTube: Cos'è l'ancia
+      </a>
+    </div>
+
+    <div class="connector-v"></div>
+    <div class="connector-label">Si dividono in due categorie</div>
+    <div class="connector-v"></div>
+
+    <!-- DUE RAMI PRINCIPALI -->
+    <div class="branches-container">
+      
+      <!-- RAMO 1: ANCIA SEMPLICE -->
+      <div class="branch branch-simple">
+        <div class="node-card category-node">
+          <h2>Strumenti ad Ancia Semplice</h2>
+          <p>
+            Utilizzano <strong>una sola linguetta</strong> di canna fissata tramite una legatura (fascetta) su un'imboccatura rigida chiamata <em>bocchino</em> o <em>becco</em>.
+          </p>
+          <a class="yt-btn" href="https://www.youtube.com/watch?v=L3GmiAzrUM8" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            Video: Ancia semplice
+          </a>
+        </div>
+
+        <div class="connector-v"></div>
+
+        <div class="instruments-grid">
+          <!-- SASSOFONO -->
+          <div class="instrument-wrapper">
+            <div class="node-card instrument-node">
+              <div>
+                <h3>Sassofono</h3>
+                <p>Corpo conico in ottone (classificato tra i legni per via dell'ancia), dal timbro caldo ed espressivo.</p>
+              </div>
+              <a class="yt-btn" href="https://www.youtube.com/watch?v=7rH8DGdlb1g" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                Ascolta Sassofono
+              </a>
+            </div>
+          </div>
+
+          <!-- CLARINETTO -->
+          <div class="instrument-wrapper">
+            <div class="node-card instrument-node">
+              <div>
+                <h3>Clarinetto</h3>
+                <p>Corpo cilindrico in legno (ebano) con ampia estensione, capace di passare da note gravi scure a suoni acuti brillanti.</p>
+              </div>
+              <a class="yt-btn" href="https://www.youtube.com/watch?v=328nODWJD-M&list=RD328nODWJD-M&start_radio=1" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                Ascolta Clarinetto
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAMO 2: ANCIA DOPPIA -->
+      <div class="branch branch-double">
+        <div class="node-card category-node">
+          <h2>Strumenti ad Ancia Doppia</h2>
+          <p>
+            Non hanno bocchino: il suono nasce da <strong>due lamelle di canna</strong> legate insieme che vibrano battendo l'una contro l'altra al passaggio dell'aria.
+          </p>
+          <a class="yt-btn" href="https://www.youtube.com/watch?v=NLIiWsNiLLw" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            Video: Ancia doppia
+          </a>
+        </div>
+
+        <div class="connector-v"></div>
+
+        <div class="instruments-grid">
+          <!-- OBOE -->
+          <div class="instrument-wrapper">
+            <div class="node-card instrument-node">
+              <div>
+                <h3>Oboe</h3>
+                <p>Strumento dal registro acuto e dal timbro penetrante, nasale e molto lirico; dà il "La" per accordare l'orchestra.</p>
+              </div>
+              <a class="yt-btn" href="https://www.youtube.com/watch?v=9eONG-gOYXw&list=RD9eONG-gOYXw&start_radio=1" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                Ascolta Oboe
+              </a>
+            </div>
+          </div>
+
+          <!-- FAGOTTO -->
+          <div class="instrument-wrapper">
+            <div class="node-card instrument-node">
+              <div>
+                <h3>Fagotto</h3>
+                <p>Lungo tubo ripiegato ad "U" con un tubicino metallico ricurvo (esse); produce suoni gravi, profondi e vellutati.</p>
+              </div>
+              <a class="yt-btn" href="https://www.youtube.com/watch?v=2TH8tAhgjzM" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                Ascolta Fagotto
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
